@@ -1,0 +1,17 @@
+{
+  "name": "Calculadora Sonora",
+  "short_name": "Calc Sonora",
+  "description": "Calculadora interativa com imagens aleatórias nos botões e som exclusivo por tecla.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1026",
+  "theme_color": "#241447",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
