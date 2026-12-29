@@ -3,29 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Calculadora Sonora — v1</title>
+  <title>Calculadora Sonora — v2</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --chassis: #1a1d24;
-      --chassis-border: #2a2f3a;
-      --display-bg: #12151b;
-      --display-border: #252a34;
-      --text-main: #f3f5f8;
-      --text-muted: #8b95a7;
-      --key-num: #262b36;
-      --key-num-hover: #2f3542;
-      --key-num-shadow: #12151b;
-      --key-fn: #323846;
-      --key-fn-hover: #3d4454;
-      --key-op: #233349;
-      --key-op-text: #7cc4ff;
-      --key-op-hover: #2c415e;
-      --key-eq: #f97316;
-      --key-eq-hover: #fb923c;
-      --key-eq-shadow: #9a3412;
+      --bg-1: #0b1026;
+      --bg-2: #241447;
+      --bg-3: #0e3854;
+      --chassis: rgba(20, 22, 38, 0.72);
+      --chassis-border: rgba(255, 255, 255, 0.18);
+      --display-bg: rgba(10, 12, 24, 0.78);
+      --display-border: rgba(255, 255, 255, 0.14);
+      --text-main: #ffffff;
+      --text-muted: #cbd5e1;
       --accent: #38bdf8;
-      --danger: #f87171;
+      --danger: #fca5a5;
     }
 
     * {
@@ -36,9 +27,13 @@
     }
 
     html, body {
-      height: 100%;
+      min-height: 100%;
       width: 100%;
-      background: radial-gradient(circle at top, #1b2230 0%, var(--bg) 65%);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(236, 72, 153, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(249, 115, 22, 0.3) 0%, transparent 50%),
+        linear-gradient(145deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
       color: var(--text-main);
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
@@ -46,29 +41,34 @@
       justify-content: center;
       padding: 16px;
       overflow-x: hidden;
+      transition: background 0.45s ease;
     }
 
     .app {
       width: 100%;
-      max-width: 380px;
+      max-width: 392px;
       background: var(--chassis);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--chassis-border);
-      border-radius: 26px;
+      border-radius: 28px;
       padding: 18px;
       box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        0 28px 70px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
       display: flex;
       flex-direction: column;
       gap: 14px;
+      position: relative;
+      overflow: hidden;
     }
 
-    /* Header & Sound Controls */
+    /* Header & Controls */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
     .brand {
@@ -79,11 +79,11 @@
     }
 
     .led {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+      background: #4ade80;
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.9);
       flex-shrink: 0;
       transition: background 0.2s, box-shadow 0.2s;
     }
@@ -94,18 +94,19 @@
     }
 
     .brand-title {
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.78rem;
+      font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--text-muted);
+      color: var(--text-main);
       white-space: nowrap;
+      opacity: 0.9;
     }
 
     .controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .sound-select {
@@ -113,11 +114,12 @@
       color: var(--text-main);
       border: 1px solid var(--chassis-border);
       border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      font-weight: 500;
+      padding: 6px 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
       cursor: pointer;
       outline: none;
+      max-width: 112px;
       transition: border-color 0.15s;
     }
 
@@ -143,51 +145,76 @@
 
     .icon-btn:hover {
       border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.18);
     }
 
     .icon-btn:active {
-      transform: scale(0.94);
+      transform: scale(0.92);
     }
 
     .icon-btn.active {
       color: var(--accent);
-      border-color: rgba(56, 189, 248, 0.5);
+      border-color: rgba(56, 189, 248, 0.65);
     }
 
     .icon-btn.muted {
       color: var(--text-muted);
+      opacity: 0.65;
     }
 
     /* Display */
     .display {
       background: var(--display-bg);
       border: 1px solid var(--display-border);
-      border-radius: 18px;
-      padding: 16px 18px 14px;
-      min-height: 112px;
+      border-radius: 20px;
+      padding: 14px 18px 12px;
+      min-height: 116px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       align-items: flex-end;
-      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.45);
+      box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.5);
       overflow: hidden;
       position: relative;
     }
 
-    .expression {
-      font-size: 0.92rem;
-      color: var(--text-muted);
+    .display-meta {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       min-height: 1.3em;
-      max-width: 100%;
+    }
+
+    .sound-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #a5f3fc;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 52%;
+      transition: opacity 0.2s;
+    }
+
+    .expression {
+      font-size: 0.9rem;
+      color: var(--text-muted);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
+      margin-left: auto;
     }
 
     .result {
-      font-size: 2.45rem;
-      font-weight: 600;
+      font-size: 2.5rem;
+      font-weight: 700;
       line-height: 1.15;
       color: var(--text-main);
       max-width: 100%;
@@ -195,6 +222,7 @@
       text-overflow: ellipsis;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
       transition: font-size 0.12s ease, color 0.15s ease;
     }
 
@@ -263,7 +291,7 @@
 
     .history-item {
       width: 100%;
-      background: rgba(255, 255, 255, 0.03);
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid transparent;
       border-radius: 8px;
       padding: 6px 8px;
@@ -279,8 +307,8 @@
     }
 
     .history-item:hover {
-      background: rgba(56, 189, 248, 0.08);
-      border-color: rgba(56, 189, 248, 0.3);
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.35);
     }
 
     .history-exp {
@@ -295,7 +323,7 @@
       flex-shrink: 0;
     }
 
-    /* Keypad */
+    /* Keypad with unique random image per button */
     .keypad {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -304,84 +332,86 @@
 
     .key {
       appearance: none;
-      border: none;
-      border-radius: 16px;
-      height: 62px;
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      border-radius: 17px;
+      height: 64px;
       font-family: inherit;
-      font-size: 1.35rem;
-      font-weight: 500;
-      color: var(--text-main);
-      background: var(--key-num);
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #ffffff;
+      background-color: #1e293b;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
       box-shadow:
-        0 4px 0 var(--key-num-shadow),
-        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        0 5px 0 rgba(0, 0, 0, 0.55),
+        0 8px 16px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
       cursor: pointer;
       user-select: none;
       touch-action: manipulation;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.12s ease;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.12s ease, border-color 0.15s ease;
+    }
+
+    /* Subtle dark vignette so text stays crisp over any image */
+    .key::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.18) 100%);
+      pointer-events: none;
+      transition: background 0.12s ease;
+    }
+
+    .key-label {
+      position: relative;
+      z-index: 1;
+      text-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.85),
+        0 0 2px rgba(0, 0, 0, 0.95);
     }
 
     .key:hover {
-      background: var(--key-num-hover);
+      filter: brightness(1.1);
+      border-color: rgba(255, 255, 255, 0.45);
     }
 
     .key:active,
     .key.pressed {
-      transform: translateY(3px);
+      transform: translateY(3px) scale(0.97);
       box-shadow:
-        0 1px 0 var(--key-num-shadow),
-        inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        0 2px 0 rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      filter: brightness(1.18);
     }
 
     .key-fn {
-      background: var(--key-fn);
-      font-size: 1.08rem;
-      font-weight: 600;
-      color: #dbe3f0;
-    }
-
-    .key-fn:hover {
-      background: var(--key-fn-hover);
+      font-size: 1.15rem;
     }
 
     .key-op {
-      background: var(--key-op);
-      color: var(--key-op-text);
-      font-size: 1.5rem;
-      font-weight: 600;
-    }
-
-    .key-op:hover {
-      background: var(--key-op-hover);
+      font-size: 1.6rem;
+      border-color: rgba(125, 211, 252, 0.55);
     }
 
     .key-op.selected {
-      outline: 2px solid var(--accent);
+      outline: 2.5px solid #ffffff;
       outline-offset: -2px;
+      filter: brightness(1.2);
     }
 
     .key-eq {
-      background: var(--key-eq);
-      color: #ffffff;
-      font-size: 1.55rem;
-      font-weight: 700;
+      font-size: 1.65rem;
+      border-color: rgba(251, 146, 60, 0.85);
       box-shadow:
-        0 4px 0 var(--key-eq-shadow),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
-    }
-
-    .key-eq:hover {
-      background: var(--key-eq-hover);
-    }
-
-    .key-eq:active,
-    .key-eq.pressed {
-      box-shadow:
-        0 1px 0 var(--key-eq-shadow),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        0 5px 0 rgba(124, 45, 18, 0.85),
+        0 8px 18px rgba(249, 115, 22, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38);
     }
 
     .key-zero {
@@ -394,17 +424,18 @@
       text-align: center;
       font-size: 0.72rem;
       color: var(--text-muted);
+      opacity: 0.88;
       margin-top: -2px;
     }
 
     @media (max-width: 380px) {
       .app {
         padding: 14px;
-        border-radius: 22px;
+        border-radius: 24px;
       }
       .key {
         height: 58px;
-        font-size: 1.25rem;
+        font-size: 1.32rem;
       }
       .result {
         font-size: 2.15rem;
@@ -417,14 +448,24 @@
     <header class="topbar">
       <div class="brand">
         <span id="statusLed" class="led" aria-hidden="true"></span>
-        <span class="brand-title">Calc Sound v1</span>
+        <span class="brand-title">Calc Art v2</span>
       </div>
       <div class="controls">
-        <select id="soundProfile" class="sound-select" aria-label="Tipo de som">
+        <select id="soundProfile" class="sound-select" aria-label="Modo de som">
+          <option value="unique">Único/Tecla</option>
           <option value="mechanical">Mecânico</option>
           <option value="retro">Bipe Retrô</option>
           <option value="marimba">Marimba</option>
         </select>
+        <button id="shuffleBtn" class="icon-btn" type="button" title="Embaralhar imagens e fundo" aria-label="Embaralhar imagens dos botões e fundo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="16 3 21 3 21 8" />
+            <line x1="4" y1="20" x2="21" y2="3" />
+            <polyline points="21 16 21 21 16 21" />
+            <line x1="15" y1="15" x2="21" y2="21" />
+            <line x1="4" y1="4" x2="9" y2="9" />
+          </svg>
+        </button>
         <button id="historyBtn" class="icon-btn" type="button" title="Histórico" aria-label="Alternar histórico" aria-expanded="false">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
@@ -448,7 +489,10 @@
     </header>
 
     <section class="display" aria-live="polite">
-      <div id="expression" class="expression"></div>
+      <div class="display-meta">
+        <span id="soundBadge" class="sound-badge">Som único por tecla</span>
+        <div id="expression" class="expression"></div>
+      </div>
       <div id="result" class="result">0</div>
     </section>
 
@@ -462,44 +506,400 @@
     </section>
 
     <section id="keypad" class="keypad" aria-label="Teclado da calculadora">
-      <button class="key key-fn" type="button" data-action="clear">AC</button>
-      <button class="key key-fn" type="button" data-action="backspace" aria-label="Apagar">⌫</button>
-      <button class="key key-fn" type="button" data-action="percent">%</button>
-      <button class="key key-op" type="button" data-action="operator" data-value="/">÷</button>
+      <button class="key key-fn" type="button" data-action="clear" data-key-id="clear"><span class="key-label">AC</span></button>
+      <button class="key key-fn" type="button" data-action="backspace" data-key-id="backspace" aria-label="Apagar"><span class="key-label">⌫</span></button>
+      <button class="key key-fn" type="button" data-action="percent" data-key-id="percent"><span class="key-label">%</span></button>
+      <button class="key key-op" type="button" data-action="operator" data-value="/" data-key-id="div"><span class="key-label">÷</span></button>
 
-      <button class="key" type="button" data-action="digit" data-value="7">7</button>
-      <button class="key" type="button" data-action="digit" data-value="8">8</button>
-      <button class="key" type="button" data-action="digit" data-value="9">9</button>
-      <button class="key key-op" type="button" data-action="operator" data-value="*">×</button>
+      <button class="key" type="button" data-action="digit" data-value="7" data-key-id="7"><span class="key-label">7</span></button>
+      <button class="key" type="button" data-action="digit" data-value="8" data-key-id="8"><span class="key-label">8</span></button>
+      <button class="key" type="button" data-action="digit" data-value="9" data-key-id="9"><span class="key-label">9</span></button>
+      <button class="key key-op" type="button" data-action="operator" data-value="*" data-key-id="mul"><span class="key-label">×</span></button>
 
-      <button class="key" type="button" data-action="digit" data-value="4">4</button>
-      <button class="key" type="button" data-action="digit" data-value="5">5</button>
-      <button class="key" type="button" data-action="digit" data-value="6">6</button>
-      <button class="key key-op" type="button" data-action="operator" data-value="-">−</button>
+      <button class="key" type="button" data-action="digit" data-value="4" data-key-id="4"><span class="key-label">4</span></button>
+      <button class="key" type="button" data-action="digit" data-value="5" data-key-id="5"><span class="key-label">5</span></button>
+      <button class="key" type="button" data-action="digit" data-value="6" data-key-id="6"><span class="key-label">6</span></button>
+      <button class="key key-op" type="button" data-action="operator" data-value="-" data-key-id="sub"><span class="key-label">−</span></button>
 
-      <button class="key" type="button" data-action="digit" data-value="1">1</button>
-      <button class="key" type="button" data-action="digit" data-value="2">2</button>
-      <button class="key" type="button" data-action="digit" data-value="3">3</button>
-      <button class="key key-op" type="button" data-action="operator" data-value="+">+</button>
+      <button class="key" type="button" data-action="digit" data-value="1" data-key-id="1"><span class="key-label">1</span></button>
+      <button class="key" type="button" data-action="digit" data-value="2" data-key-id="2"><span class="key-label">2</span></button>
+      <button class="key" type="button" data-action="digit" data-value="3" data-key-id="3"><span class="key-label">3</span></button>
+      <button class="key key-op" type="button" data-action="operator" data-value="+" data-key-id="add"><span class="key-label">+</span></button>
 
-      <button class="key key-zero" type="button" data-action="digit" data-value="0">0</button>
-      <button class="key" type="button" data-action="decimal">,</button>
-      <button class="key key-eq" type="button" data-action="equals">=</button>
+      <button class="key key-zero" type="button" data-action="digit" data-value="0" data-key-id="0"><span class="key-label">0</span></button>
+      <button class="key" type="button" data-action="decimal" data-key-id="decimal"><span class="key-label">,</span></button>
+      <button class="key key-eq" type="button" data-action="equals" data-key-id="equals"><span class="key-label">=</span></button>
     </section>
 
-    <p class="hint">Toque nos botões ou use o teclado • Som gerado via Web Audio API</p>
+    <p class="hint">Cada tecla tem imagem e som próprios • Toque em 🔀 para embaralhar</p>
   </main>
 
   <script>
     (() => {
-      // --- Web Audio API Synthesizer ---
+      // --- Procedural Illustrated Image Generator (19+ distinct mini-artwork PNGs) ---
+      const ArtEngine = (() => {
+        const BACKDROP_THEMES = [
+          "radial-gradient(circle at 15% 15%, rgba(236,72,153,0.42) 0%, transparent 48%), radial-gradient(circle at 85% 20%, rgba(56,189,248,0.4) 0%, transparent 48%), radial-gradient(circle at 50% 90%, rgba(249,115,22,0.34) 0%, transparent 52%), linear-gradient(145deg, #0b1026 0%, #241447 50%, #0e3854 100%)",
+          "radial-gradient(circle at 20% 25%, rgba(16,185,129,0.42) 0%, transparent 48%), radial-gradient(circle at 80% 75%, rgba(245,158,11,0.38) 0%, transparent 50%), linear-gradient(155deg, #071e22 0%, #113537 52%, #1d263b 100%)",
+          "radial-gradient(circle at 80% 15%, rgba(244,63,94,0.42) 0%, transparent 45%), radial-gradient(circle at 15% 85%, rgba(168,85,247,0.45) 0%, transparent 50%), linear-gradient(140deg, #1b0c24 0%, #3b1236 52%, #161b33 100%)",
+          "radial-gradient(circle at 50% 10%, rgba(250,204,21,0.34) 0%, transparent 45%), radial-gradient(circle at 15% 75%, rgba(14,165,233,0.45) 0%, transparent 50%), linear-gradient(160deg, #0c192c 0%, #163a5f 55%, #1d2d50 100%)",
+          "radial-gradient(circle at 25% 20%, rgba(251,146,60,0.45) 0%, transparent 48%), radial-gradient(circle at 80% 80%, rgba(139,92,246,0.42) 0%, transparent 50%), linear-gradient(135deg, #1c1018 0%, #36192a 48%, #182040 100%)"
+        ];
+
+        const ART_STYLES = [
+          // 1. Starry Galaxy
+          (ctx, w, h) => {
+            const g = ctx.createLinearGradient(0, 0, w, h);
+            g.addColorStop(0, "#0f0c29"); g.addColorStop(0.5, "#302b63"); g.addColorStop(1, "#24243e");
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            const neb = ctx.createRadialGradient(w * 0.65, h * 0.4, 4, w * 0.65, h * 0.4, w * 0.55);
+            neb.addColorStop(0, "rgba(236,72,153,0.75)"); neb.addColorStop(0.5, "rgba(139,92,246,0.35)"); neb.addColorStop(1, "transparent");
+            ctx.fillStyle = neb; ctx.fillRect(0, 0, w, h);
+            for (let i = 0; i < 32; i++) {
+              ctx.fillStyle = `rgba(255,255,255,${0.4 + Math.random() * 0.6})`;
+              ctx.beginPath();
+              ctx.arc(Math.random() * w, Math.random() * h, 0.7 + Math.random() * 1.8, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          },
+          // 2. Synthwave Sunset
+          (ctx, w, h) => {
+            const g = ctx.createLinearGradient(0, 0, 0, h);
+            g.addColorStop(0, "#2d1457"); g.addColorStop(0.55, "#d946ef"); g.addColorStop(1, "#f97316");
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = "#fde047";
+            ctx.beginPath(); ctx.arc(w * 0.5, h * 0.55, h * 0.34, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#1e1b4b";
+            ctx.fillRect(0, h * 0.66, w, h * 0.34);
+            ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.5;
+            for (let y = h * 0.72; y < h; y += 9) {
+              ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+          },
+          // 3. Ocean Waves
+          (ctx, w, h) => {
+            const g = ctx.createLinearGradient(0, 0, 0, h);
+            g.addColorStop(0, "#0284c7"); g.addColorStop(1, "#0f172a");
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            const colors = ["rgba(56,189,248,0.65)", "rgba(14,165,233,0.75)", "rgba(3,105,161,0.9)"];
+            colors.forEach((c, idx) => {
+              ctx.fillStyle = c;
+              ctx.beginPath(); ctx.moveTo(0, h);
+              for (let x = 0; x <= w; x += 6) {
+                const y = h * (0.35 + idx * 0.2) + Math.sin(x * 0.06 + idx * 2) * 11;
+                ctx.lineTo(x, y);
+              }
+              ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+            });
+          },
+          // 4. Mountain Peaks
+          (ctx, w, h) => {
+            const g = ctx.createLinearGradient(0, 0, 0, h);
+            g.addColorStop(0, "#f97316"); g.addColorStop(0.55, "#fb7185"); g.addColorStop(1, "#312e81");
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = "#fef08a";
+            ctx.beginPath(); ctx.arc(w * 0.75, h * 0.28, 15, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#4338ca";
+            ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(w * 0.3, h * 0.38); ctx.lineTo(w * 0.65, h); ctx.fill();
+            ctx.fillStyle = "#1e1b4b";
+            ctx.beginPath(); ctx.moveTo(w * 0.25, h); ctx.lineTo(w * 0.68, h * 0.32); ctx.lineTo(w, h); ctx.fill();
+          },
+          // 5. Emerald Forest
+          (ctx, w, h) => {
+            const g = ctx.createLinearGradient(0, 0, w, h);
+            g.addColorStop(0, "#064e3b"); g.addColorStop(1, "#10b981");
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            const trees = [0.15, 0.38, 0.62, 0.85];
+            trees.forEach((t, i) => {
+              ctx.fillStyle = i % 2 === 0 ? "#065f46" : "#047857";
+              const x = w * t;
+              ctx.beginPath(); ctx.moveTo(x, h * 0.2); ctx.lineTo(x - 24, h); ctx.lineTo(x + 24, h); ctx.closePath(); ctx.fill();
+            });
+          },
+          // 6. Cyber Circuit
+          (ctx, w, h) => {
+            ctx.fillStyle = "#042f2e"; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = "#2dd4bf"; ctx.lineWidth = 2;
+            for (let i = 0; i < 8; i++) {
+              const x1 = (i * 22) % w, y1 = (i * 19) % h;
+              ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 + 32, y1); ctx.lineTo(x1 + 48, y1 + 22); ctx.stroke();
+              ctx.fillStyle = "#5eead4";
+              ctx.beginPath(); ctx.arc(x1 + 48, y1 + 22, 3.5, 0, Math.PI * 2); ctx.fill();
+            }
+          },
+          // 7. Golden Honeycomb
+          (ctx, w, h) => {
+            const g = ctx.createLinearGradient(0, 0, w, h);
+            g.addColorStop(0, "#78350f"); g.addColorStop(1, "#f59e0b");
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = "rgba(254, 240, 138, 0.55)"; ctx.lineWidth = 2;
+            const r = 16;
+            for (let row = 0; row < 6; row++) {
+              for (let col = 0; col < 7; col++) {
+                const cx = col * r * 1.6 + (row % 2 ? r * 0.8 : 0);
+                const cy = row * r * 1.4;
+                ctx.beginPath();
+                for (let s = 0; s < 6; s++) {
+                  const a = (Math.PI / 3) * s;
+                  const px = cx + r * Math.cos(a), py = cy + r * Math.sin(a);
+                  if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                }
+                ctx.closePath(); ctx.stroke();
+              }
+            }
+          },
+          // 8. Sakura Blossoms
+          (ctx, w, h) => {
+            const g = ctx.createLinearGradient(0, 0, w, h);
+            g.addColorStop(0, "#831843"); g.addColorStop(1, "#f472b6");
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            for (let i = 0; i < 16; i++) {
+              ctx.save();
+              ctx.translate(Math.random() * w, Math.random() * h);
+              ctx.rotate(Math.random() * Math.PI);
+              ctx.fillStyle = "rgba(255, 228, 230, 0.85)";
+              ctx.beginPath(); ctx.ellipse(0, 0, 9, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            }
+          },
+          // 9. Lava Magma
+          (ctx, w, h) => {
+            const g = ctx.createRadialGradient(w * 0.5, h * 0.5, 8, w * 0.5, h * 0.5, w * 0.7);
+            g.addColorStop(0, "#fde047"); g.addColorStop(0.45, "#ea580c"); g.addColorStop(1, "#450a0a");
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = "rgba(254, 240, 138, 0.55)"; ctx.lineWidth = 3;
+            for (let i = 0; i < 6; i++) {
+              ctx.beginPath(); ctx.arc(Math.random() * w, Math.random() * h, 14 + Math.random() * 24, 0, Math.PI * 1.4); ctx.stroke();
+            }
+          },
+          // 10. Aurora Borealis
+          (ctx, w, h) => {
+            ctx.fillStyle = "#090d16"; ctx.fillRect(0, 0, w, h);
+            const ribbons = [
+              ["rgba(34,197,94,0.7)", 0.3],
+              ["rgba(56,189,248,0.65)", 0.5],
+              ["rgba(168,85,247,0.6)", 0.7]
+            ];
+            ribbons.forEach(([col, yf]) => {
+              ctx.strokeStyle = col; ctx.lineWidth = 22;
+              ctx.beginPath();
+              for (let x = -10; x <= w + 10; x += 12) {
+                const y = h * yf + Math.sin(x * 0.045 + yf * 8) * 18;
+                if (x === -10) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+              }
+              ctx.stroke();
+            });
+          },
+          // 11. Bauhaus Geometric
+          (ctx, w, h) => {
+            ctx.fillStyle = "#1e293b"; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(w * 0.25, h * 0.3, 28, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#eab308"; ctx.fillRect(w * 0.52, h * 0.12, 46, 46);
+            ctx.fillStyle = "#3b82f6"; ctx.beginPath(); ctx.moveTo(w * 0.2, h); ctx.lineTo(w * 0.6, h * 0.45); ctx.lineTo(w, h); ctx.fill();
+          },
+          // 12. Pop Art Dots
+          (ctx, w, h) => {
+            const g = ctx.createLinearGradient(0, 0, w, h);
+            g.addColorStop(0, "#7c3aed"); g.addColorStop(1, "#ec4899");
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = "rgba(254, 240, 138, 0.55)";
+            for (let y = 10; y < h; y += 18) {
+              for (let x = 10; x < w; x += 18) {
+                ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+          },
+          // 13. Desert Dunes
+          (ctx, w, h) => {
+            const g = ctx.createLinearGradient(0, 0, 0, h);
+            g.addColorStop(0, "#38bdf8"); g.addColorStop(0.5, "#fed7aa"); g.addColorStop(1, "#c2410c");
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = "#ea580c";
+            ctx.beginPath(); ctx.moveTo(0, h); ctx.quadraticCurveTo(w * 0.35, h * 0.35, w, h * 0.72); ctx.lineTo(w, h); ctx.fill();
+            ctx.fillStyle = "#9a3412";
+            ctx.beginPath(); ctx.moveTo(0, h * 0.78); ctx.quadraticCurveTo(w * 0.65, h * 0.48, w, h * 0.85); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.fill();
+          },
+          // 14. Rainbow Prism
+          (ctx, w, h) => {
+            const g = ctx.createLinearGradient(0, 0, w, h);
+            g.addColorStop(0, "#ef4444"); g.addColorStop(0.25, "#f59e0b"); g.addColorStop(0.5, "#10b981");
+            g.addColorStop(0.75, "#3b82f6"); g.addColorStop(1, "#8b5cf6");
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = "rgba(255,255,255,0.22)";
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w * 0.65, 0); ctx.lineTo(w * 0.25, h); ctx.lineTo(0, h); ctx.fill();
+          },
+          // 15. Underwater Bubbles
+          (ctx, w, h) => {
+            const g = ctx.createLinearGradient(0, 0, 0, h);
+            g.addColorStop(0, "#06b6d4"); g.addColorStop(1, "#1e3a8a");
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            for (let i = 0; i < 14; i++) {
+              const r = 5 + Math.random() * 14;
+              const x = Math.random() * w, y = Math.random() * h;
+              ctx.strokeStyle = "rgba(224,242,254,0.75)"; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+              ctx.fillStyle = "rgba(255,255,255,0.35)";
+              ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.25, 0, Math.PI * 2); ctx.fill();
+            }
+          },
+          // 16. Pixel Mosaic
+          (ctx, w, h) => {
+            const pal = ["#0ea5e9", "#6366f1", "#ec4899", "#f97316", "#14b8a6", "#1e1b4b"];
+            const step = 16;
+            for (let y = 0; y < h; y += step) {
+              for (let x = 0; x < w; x += step) {
+                ctx.fillStyle = pal[Math.floor(Math.random() * pal.length)];
+                ctx.fillRect(x, y, step, step);
+              }
+            }
+          },
+          // 17. Confetti Party
+          (ctx, w, h) => {
+            ctx.fillStyle = "#172554"; ctx.fillRect(0, 0, w, h);
+            const pal = ["#f43f5e", "#facc15", "#4ade80", "#38bdf8", "#c084fc"];
+            for (let i = 0; i < 28; i++) {
+              ctx.save();
+              ctx.translate(Math.random() * w, Math.random() * h);
+              ctx.rotate(Math.random() * Math.PI);
+              ctx.fillStyle = pal[i % pal.length];
+              ctx.fillRect(-6, -3, 12, 6);
+              ctx.restore();
+            }
+          },
+          // 18. Neon City Skyline
+          (ctx, w, h) => {
+            const g = ctx.createLinearGradient(0, 0, 0, h);
+            g.addColorStop(0, "#1e1b4b"); g.addColorStop(1, "#701a75");
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            const buildings = [[4, 48, 26], [34, 30, 30], [68, 52, 24], [96, 24, 32], [132, 42, 28]];
+            buildings.forEach(([x, y, bw]) => {
+              ctx.fillStyle = "#090d16"; ctx.fillRect(x, y, bw, h - y);
+              ctx.fillStyle = "#38bdf8";
+              for (let wy = y + 6; wy < h - 6; wy += 10) {
+                ctx.fillRect(x + 5, wy, 5, 5);
+                ctx.fillRect(x + bw - 10, wy, 5, 5);
+              }
+            });
+          },
+          // 19. Emerald & Gold Marble
+          (ctx, w, h) => {
+            const g = ctx.createLinearGradient(0, 0, w, h);
+            g.addColorStop(0, "#022c22"); g.addColorStop(0.5, "#115e59"); g.addColorStop(1, "#0f172a");
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = "rgba(251, 191, 36, 0.72)"; ctx.lineWidth = 2.5;
+            for (let i = 0; i < 5; i++) {
+              ctx.beginPath();
+              ctx.moveTo(0, i * 24);
+              ctx.bezierCurveTo(w * 0.35, i * 18 + 28, w * 0.65, i * 26 - 20, w, i * 20 + 10);
+              ctx.stroke();
+            }
+          },
+          // 20. Candy Stripes
+          (ctx, w, h) => {
+            ctx.fillStyle = "#be123c"; ctx.fillRect(0, 0, w, h);
+            const cols = ["#fb7185", "#fdba74", "#fde047", "#38bdf8"];
+            ctx.lineWidth = 14;
+            for (let i = -h; i < w + h; i += 28) {
+              ctx.strokeStyle = cols[Math.abs(i / 28) % cols.length | 0];
+              ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + h, h); ctx.stroke();
+            }
+          },
+          // 21. Tropical Sunset Palms
+          (ctx, w, h) => {
+            const g = ctx.createLinearGradient(0, 0, 0, h);
+            g.addColorStop(0, "#f43f5e"); g.addColorStop(0.6, "#fb923c"); g.addColorStop(1, "#fde047");
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.moveTo(w * 0.2, h); ctx.quadraticCurveTo(w * 0.28, h * 0.5, w * 0.35, h * 0.28); ctx.stroke();
+            ctx.lineWidth = 3;
+            [-0.8, -0.3, 0.2, 0.7, 1.3].forEach((ang) => {
+              ctx.beginPath();
+              ctx.moveTo(w * 0.35, h * 0.28);
+              ctx.lineTo(w * 0.35 + Math.cos(ang) * 32, h * 0.28 + Math.sin(ang) * 20);
+              ctx.stroke();
+            });
+          },
+          // 22. Indigo Concentric Rings
+          (ctx, w, h) => {
+            ctx.fillStyle = "#1e1b4b"; ctx.fillRect(0, 0, w, h);
+            for (let r = 80; r > 6; r -= 12) {
+              ctx.strokeStyle = r % 24 === 8 ? "#818cf8" : "#c084fc";
+              ctx.lineWidth = 4;
+              ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, r, 0, Math.PI * 2); ctx.stroke();
+            }
+          }
+        ];
+
+        function shuffle(arr) {
+          const copy = arr.slice();
+          for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+          }
+          return copy;
+        }
+
+        function renderArtTile(drawFn, width = 160, height = 100) {
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return "";
+          drawFn(ctx, width, height);
+          return canvas.toDataURL("image/png");
+        }
+
+        function applyRandomImages(buttons, changeBackdrop = false) {
+          const picked = shuffle(ART_STYLES);
+          buttons.forEach((btn, idx) => {
+            const fn = picked[idx % picked.length];
+            const isWide = btn.classList.contains("key-zero");
+            const dataUrl = renderArtTile(fn, isWide ? 240 : 150, 96);
+            if (dataUrl) {
+              btn.style.backgroundImage = `url("${dataUrl}")`;
+            }
+          });
+
+          if (changeBackdrop) {
+            const nextTheme = BACKDROP_THEMES[Math.floor(Math.random() * BACKDROP_THEMES.length)];
+            document.body.style.background = nextTheme;
+          }
+        }
+
+        return { applyRandomImages };
+      })();
+
+      // --- Web Audio API Synthesizer (Distinct sound per button!) ---
       const SoundEngine = (() => {
         let ctx = null;
         let muted = false;
-        let profile = "mechanical";
+        let profile = "unique";
         let noiseBuffer = null;
 
         const MARIMBA_SCALE = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0];
+
+        const UNIQUE_LABELS = {
+          "0": "Boing Grave",
+          "1": "Xilofone",
+          "2": "Laser Pew",
+          "3": "Gota d'Água",
+          "4": "Moeda Retrô",
+          "5": "Kalimba",
+          "6": "Bolha Pop",
+          "7": "Sino Cristal",
+          "8": "Caixa / Snap",
+          "9": "Arpejo Sci-Fi",
+          "decimal": "Estalo Vinil",
+          "add": "Power-Up +",
+          "sub": "Slide Down −",
+          "mul": "Triângulo ×",
+          "div": "Madeira ÷",
+          "percent": "Brilho %",
+          "clear": "Whoosh AC",
+          "backspace": "Rebobinar ⌫",
+          "equals": "Fanfarra =",
+          "error": "Alerta Erro"
+        };
 
         function ensureContext() {
           if (!ctx) {
@@ -511,11 +911,11 @@
             ctx.resume().catch(() => {});
           }
           if (!noiseBuffer && ctx) {
-            const length = Math.floor(ctx.sampleRate * 0.04);
+            const length = Math.floor(ctx.sampleRate * 0.12);
             noiseBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
             const data = noiseBuffer.getChannelData(0);
             for (let i = 0; i < length; i++) {
-              data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.25));
+              data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.35));
             }
           }
           return ctx;
@@ -530,59 +930,150 @@
           osc.type = type;
           osc.frequency.setValueAtTime(freq, now);
           if (freqEnd) {
-            osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
           }
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(volume, now + 0.005);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.006);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
           osc.connect(gain);
           gain.connect(ac.destination);
           osc.start(now);
-          osc.stop(now + duration + 0.01);
+          osc.stop(now + duration + 0.015);
         }
 
-        function playClickNoise(filterFreq, volume) {
+        function playNoise(filterFreq, q, duration, volume, filterType = "bandpass") {
           const ac = ensureContext();
           if (!ac || !noiseBuffer) return;
           const now = ac.currentTime;
           const src = ac.createBufferSource();
           src.buffer = noiseBuffer;
           const filter = ac.createBiquadFilter();
-          filter.type = "bandpass";
+          filter.type = filterType;
           filter.frequency.setValueAtTime(filterFreq, now);
-          filter.Q.setValueAtTime(1.8, now);
+          filter.Q.setValueAtTime(q, now);
           const gain = ac.createGain();
           gain.gain.setValueAtTime(volume, now);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
           src.connect(filter);
           filter.connect(gain);
           gain.connect(ac.destination);
           src.start(now);
+          src.stop(now + duration + 0.01);
         }
 
-        function play(kind, value = "") {
-          if (muted) return;
-          if (!ensureContext()) return;
+        function playUnique(keyId) {
+          switch (keyId) {
+            case "0": // Sub-bass boing
+              playTone(150, 0.16, "sine", 0.28, 0, 72);
+              playTone(95, 0.12, "triangle", 0.14, 0.04, 185);
+              break;
+            case "1": // Woodblock xylophone
+              playTone(760, 0.075, "triangle", 0.24, 0, 690);
+              playNoise(2400, 3.0, 0.02, 0.14);
+              break;
+            case "2": // Laser pew
+              playTone(1450, 0.14, "sawtooth", 0.13, 0, 210);
+              break;
+            case "3": // Water droplet plop
+              playTone(340, 0.09, "sine", 0.26, 0, 920);
+              break;
+            case "4": // Retro coin ding
+              playTone(987.77, 0.065, "square", 0.1, 0);
+              playTone(1318.51, 0.16, "square", 0.1, 0.065);
+              break;
+            case "5": // Kalimba thumb piano
+              playTone(440, 0.22, "sine", 0.24);
+              playTone(880, 0.1, "triangle", 0.08);
+              playNoise(1800, 2.5, 0.018, 0.1);
+              break;
+            case "6": // Bubble pop
+              playTone(260, 0.055, "sine", 0.24, 0, 680);
+              playNoise(3200, 2.0, 0.025, 0.12);
+              break;
+            case "7": // Crystal bell chime
+              playTone(1046.5, 0.24, "sine", 0.18);
+              playTone(1567.98, 0.18, "sine", 0.1, 0.015);
+              break;
+            case "8": // Percussive snare / rimshot
+              playNoise(1900, 1.0, 0.08, 0.24, "highpass");
+              playTone(220, 0.055, "triangle", 0.22, 0, 110);
+              break;
+            case "9": // Sci-fi mini arpeggio
+              playTone(523.25, 0.055, "triangle", 0.16, 0);
+              playTone(659.25, 0.055, "triangle", 0.16, 0.045);
+              playTone(987.77, 0.08, "sine", 0.16, 0.09);
+              break;
+            case "decimal": // Vinyl tick
+              playNoise(4200, 4.0, 0.02, 0.22);
+              playTone(1800, 0.02, "sine", 0.1);
+              break;
+            case "add": // Rising power-up
+              playTone(330, 0.13, "triangle", 0.18, 0, 740);
+              break;
+            case "sub": // Falling slide
+              playTone(680, 0.13, "triangle", 0.18, 0, 260);
+              break;
+            case "mul": // Metallic triangle ping
+              playTone(1760, 0.18, "sine", 0.14);
+              playTone(2637, 0.12, "triangle", 0.08);
+              break;
+            case "div": // Double wood clack
+              playTone(580, 0.045, "triangle", 0.2, 0);
+              playTone(430, 0.055, "triangle", 0.2, 0.055);
+              break;
+            case "percent": // Sparkle shimmer
+              playTone(1174.66, 0.07, "sine", 0.14, 0);
+              playTone(1567.98, 0.07, "sine", 0.14, 0.04);
+              playTone(2093.0, 0.1, "sine", 0.12, 0.08);
+              break;
+            case "clear": // Soft whoosh down
+              playNoise(900, 0.8, 0.11, 0.22, "lowpass");
+              playTone(320, 0.12, "sine", 0.16, 0, 110);
+              break;
+            case "backspace": // Rewind blip
+              playTone(540, 0.045, "sawtooth", 0.1, 0, 240);
+              playNoise(2600, 2.0, 0.03, 0.14);
+              break;
+            case "equals": // Celebratory chord fanfare
+              playTone(523.25, 0.22, "triangle", 0.18, 0);
+              playTone(659.25, 0.22, "triangle", 0.16, 0.05);
+              playTone(783.99, 0.24, "sine", 0.16, 0.1);
+              playTone(1046.5, 0.28, "sine", 0.16, 0.15);
+              break;
+            default:
+              playTone(480, 0.07, "sine", 0.16);
+          }
+        }
+
+        function play(kind, value = "", keyId = "") {
+          const label = profile === "unique" ? (UNIQUE_LABELS[keyId] || UNIQUE_LABELS[kind] || "Som único") : null;
+          if (muted) return label;
+          if (!ensureContext()) return label;
 
           if (kind === "error") {
             playTone(170, 0.14, "sawtooth", 0.14, 0, 120);
             playTone(145, 0.14, "sawtooth", 0.12, 0.1, 100);
-            return;
+            return UNIQUE_LABELS.error;
+          }
+
+          if (profile === "unique") {
+            playUnique(keyId || value || kind);
+            return label;
           }
 
           if (profile === "mechanical") {
             if (kind === "digit" || kind === "decimal") {
               const pitchJitter = ((parseInt(value, 10) || 5) - 5) * 8;
-              playClickNoise(2200 + pitchJitter * 12, 0.22);
+              playNoise(2200 + pitchJitter * 12, 1.8, 0.035, 0.22);
               playTone(210 + pitchJitter, 0.045, "triangle", 0.18, 0, 110);
             } else if (kind === "operator") {
-              playClickNoise(1650, 0.25);
+              playNoise(1650, 1.8, 0.035, 0.25);
               playTone(300, 0.055, "triangle", 0.16, 0, 180);
             } else if (kind === "fn") {
-              playClickNoise(1200, 0.24);
+              playNoise(1200, 1.8, 0.035, 0.24);
               playTone(185, 0.06, "sine", 0.17, 0, 105);
             } else if (kind === "equals") {
-              playClickNoise(2600, 0.26);
+              playNoise(2600, 1.8, 0.035, 0.26);
               playTone(440, 0.07, "triangle", 0.18, 0, 520);
               playTone(660, 0.09, "sine", 0.14, 0.045, 720);
             }
@@ -616,13 +1107,15 @@
               playTone(783.99, 0.22, "sine", 0.16, 0.11);
             }
           }
+          return null;
         }
 
         return {
           play,
           setMuted(val) { muted = Boolean(val); },
           isMuted() { return muted; },
-          setProfile(val) { profile = val; }
+          setProfile(val) { profile = val; },
+          getProfile() { return profile; }
         };
       })();
 
@@ -639,12 +1132,16 @@
       };
 
       const OP_SYMBOL = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+      const OP_KEY_ID = { "+": "add", "-": "sub", "*": "mul", "/": "div" };
 
       // DOM References
       const expressionEl = document.getElementById("expression");
+      const soundBadgeEl = document.getElementById("soundBadge");
       const resultEl = document.getElementById("result");
       const keypadEl = document.getElementById("keypad");
+      const allKeys = Array.from(keypadEl.querySelectorAll("button.key"));
       const muteBtn = document.getElementById("muteBtn");
+      const shuffleBtn = document.getElementById("shuffleBtn");
       const soundOnIcon = document.getElementById("soundOnIcon");
       const soundOffIcon = document.getElementById("soundOffIcon");
       const statusLed = document.getElementById("statusLed");
@@ -654,6 +1151,25 @@
       const historyList = document.getElementById("historyList");
       const historyEmpty = document.getElementById("historyEmpty");
       const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+      function setSoundBadge(text) {
+        if (!soundBadgeEl) return;
+        if (SoundEngine.isMuted()) {
+          soundBadgeEl.textContent = "Som silenciado";
+          return;
+        }
+        if (text) {
+          soundBadgeEl.textContent = `♪ ${text}`;
+        } else {
+          const map = {
+            unique: "Som único por tecla",
+            mechanical: "Modo: Mecânico",
+            retro: "Modo: Bipe Retrô",
+            marimba: "Modo: Marimba"
+          };
+          soundBadgeEl.textContent = map[SoundEngine.getProfile()] || "Som ativo";
+        }
+      }
 
       function formatDisplay(raw) {
         if (raw === null || raw === undefined) return "0";
@@ -681,13 +1197,11 @@
           return { value: b };
         }
         if (!Number.isFinite(res)) return { error: "Resultado inválido" };
-        // Clean floating point drift like 0.1 + 0.2
         const clean = Number(res.toPrecision(12));
         return { value: String(clean) };
       }
 
       function updateUI() {
-        // Highlight active operator button
         keypadEl.querySelectorAll(".key-op").forEach((btn) => {
           const isSelected = state.operator && btn.dataset.value === state.operator && state.waitingForOperand;
           btn.classList.toggle("selected", Boolean(isSelected));
@@ -801,7 +1315,7 @@
           const calc = compute(parseFloat(state.previous), inputVal, state.operator);
           if (calc.error) {
             state.error = calc.error;
-            SoundEngine.play("error");
+            setSoundBadge(SoundEngine.play("error", "", "error"));
             return;
           }
           state.current = calc.value;
@@ -836,7 +1350,7 @@
         const calc = compute(a, b, op);
         if (calc.error) {
           state.error = calc.error;
-          SoundEngine.play("error");
+          setSoundBadge(SoundEngine.play("error", "", "error"));
           return;
         }
 
@@ -851,47 +1365,49 @@
         state.waitingForOperand = true;
       }
 
-      function triggerAction(action, value) {
+      function triggerAction(action, value, keyId) {
+        let playedLabel = null;
         if (action === "digit") {
-          SoundEngine.play("digit", value);
+          playedLabel = SoundEngine.play("digit", value, keyId || value);
           inputDigit(value);
         } else if (action === "decimal") {
-          SoundEngine.play("decimal", ".");
+          playedLabel = SoundEngine.play("decimal", ".", "decimal");
           inputDecimal();
         } else if (action === "operator") {
-          SoundEngine.play("operator", value);
+          playedLabel = SoundEngine.play("operator", value, keyId || OP_KEY_ID[value]);
           handleOperator(value);
         } else if (action === "clear") {
-          SoundEngine.play("fn");
+          playedLabel = SoundEngine.play("fn", "", "clear");
           clearAll();
         } else if (action === "backspace") {
-          SoundEngine.play("fn");
+          playedLabel = SoundEngine.play("fn", "", "backspace");
           handleBackspace();
         } else if (action === "percent") {
-          SoundEngine.play("fn");
+          playedLabel = SoundEngine.play("fn", "", "percent");
           handlePercent();
         } else if (action === "equals") {
           handleEquals();
-          if (!state.error) SoundEngine.play("equals");
+          if (!state.error) {
+            playedLabel = SoundEngine.play("equals", "=", "equals");
+          }
         }
+        if (!state.error) setSoundBadge(playedLabel);
         updateUI();
       }
 
-      // Click / Tap delegation
       keypadEl.addEventListener("click", (e) => {
         const btn = e.target.closest("button[data-action]");
         if (!btn) return;
-        triggerAction(btn.dataset.action, btn.dataset.value || "");
+        triggerAction(btn.dataset.action, btn.dataset.value || "", btn.dataset.keyId || "");
       });
 
-      // History item reuse
       historyList.addEventListener("click", (e) => {
         const btn = e.target.closest(".history-item");
         if (!btn) return;
         const idx = Number(btn.dataset.index);
         const item = state.history[idx];
         if (!item) return;
-        SoundEngine.play("digit", "5");
+        setSoundBadge(SoundEngine.play("digit", "5", "5"));
         state.error = null;
         state.current = item.res;
         state.waitingForOperand = false;
@@ -899,7 +1415,7 @@
       });
 
       clearHistoryBtn.addEventListener("click", () => {
-        SoundEngine.play("fn");
+        setSoundBadge(SoundEngine.play("fn", "", "clear"));
         state.history = [];
         renderHistory();
       });
@@ -908,7 +1424,12 @@
         const isOpen = historyPanel.classList.toggle("open");
         historyBtn.classList.toggle("active", isOpen);
         historyBtn.setAttribute("aria-expanded", String(isOpen));
-        SoundEngine.play("fn");
+        SoundEngine.play("fn", "", "div");
+      });
+
+      shuffleBtn.addEventListener("click", () => {
+        ArtEngine.applyRandomImages(allKeys, true);
+        setSoundBadge(SoundEngine.play("fn", "", "percent") || "Fundos embaralhados!");
       });
 
       function toggleMute() {
@@ -920,17 +1441,20 @@
         soundOnIcon.style.display = nextMuted ? "none" : "block";
         soundOffIcon.style.display = nextMuted ? "block" : "none";
         statusLed.classList.toggle("muted", nextMuted);
-        if (!nextMuted) SoundEngine.play("digit", "7");
+        if (!nextMuted) {
+          setSoundBadge(SoundEngine.play("digit", "7", "7"));
+        } else {
+          setSoundBadge();
+        }
       }
 
       muteBtn.addEventListener("click", toggleMute);
 
       soundProfileEl.addEventListener("change", () => {
         SoundEngine.setProfile(soundProfileEl.value);
-        SoundEngine.play("equals");
+        setSoundBadge(SoundEngine.play("equals", "=", "equals"));
       });
 
-      // Keyboard support + visual key press highlight
       function flashButton(selector) {
         const btn = keypadEl.querySelector(selector);
         if (!btn) return;
@@ -945,31 +1469,31 @@
         if (key >= "0" && key <= "9") {
           e.preventDefault();
           flashButton(`button[data-action="digit"][data-value="${key}"]`);
-          triggerAction("digit", key);
+          triggerAction("digit", key, key);
         } else if (key === "," || key === ".") {
           e.preventDefault();
           flashButton('button[data-action="decimal"]');
-          triggerAction("decimal", ".");
+          triggerAction("decimal", ".", "decimal");
         } else if (key === "+" || key === "-" || key === "*" || key === "/") {
           e.preventDefault();
           flashButton(`button[data-action="operator"][data-value="${key}"]`);
-          triggerAction("operator", key);
+          triggerAction("operator", key, OP_KEY_ID[key]);
         } else if (key === "Enter" || key === "=") {
           e.preventDefault();
           flashButton('button[data-action="equals"]');
-          triggerAction("equals", "=");
+          triggerAction("equals", "=", "equals");
         } else if (key === "Backspace") {
           e.preventDefault();
           flashButton('button[data-action="backspace"]');
-          triggerAction("backspace", "");
+          triggerAction("backspace", "", "backspace");
         } else if (key === "Escape" || key === "Delete") {
           e.preventDefault();
           flashButton('button[data-action="clear"]');
-          triggerAction("clear", "");
+          triggerAction("clear", "", "clear");
         } else if (key === "%") {
           e.preventDefault();
           flashButton('button[data-action="percent"]');
-          triggerAction("percent", "");
+          triggerAction("percent", "", "percent");
         } else if (key.toLowerCase() === "m") {
           e.preventDefault();
           toggleMute();
@@ -978,16 +1502,18 @@
 
       // Persist sound preference safely
       try {
-        const savedProfile = localStorage.getItem("calc_sound_profile");
-        if (savedProfile && ["mechanical", "retro", "marimba"].includes(savedProfile)) {
+        const savedProfile = localStorage.getItem("calc_sound_profile_v2");
+        if (savedProfile && ["unique", "mechanical", "retro", "marimba"].includes(savedProfile)) {
           soundProfileEl.value = savedProfile;
           SoundEngine.setProfile(savedProfile);
         }
         soundProfileEl.addEventListener("change", () => {
-          try { localStorage.setItem("calc_sound_profile", soundProfileEl.value); } catch (_) {}
+          try { localStorage.setItem("calc_sound_profile_v2", soundProfileEl.value); } catch (_) {}
         });
       } catch (_) {}
 
+      ArtEngine.applyRandomImages(allKeys, false);
+      setSoundBadge();
       updateUI();
       renderHistory();
     })();
