@@ -1,5 +1,14 @@
-const CACHE_NAME = "calc-sonora-v2";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+const CACHE_NAME = "calc-sonora-v3";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./style.css",
+  "./art.js",
+  "./audio.js",
+  "./app.js",
+  "./manifest.json",
+  "./icon.svg"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
